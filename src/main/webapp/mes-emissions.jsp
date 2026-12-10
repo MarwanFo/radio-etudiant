@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <title>Mes émissions — Radio Étudiante</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1f2937; }
+        body { font-family: Arial, sans-serif; max-width: 1020px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1f2937; }
         h1, h2 { color: #1e3a5f; }
         nav { margin: 20px 0; padding: 12px 16px; background: #f3f4f6; border-radius: 6px; display: flex; gap: 18px; align-items: center; }
         nav a { color: #2563eb; text-decoration: none; font-weight: bold; }
@@ -14,6 +14,9 @@
         table { width: 100%; border-collapse: collapse; margin-top: 16px; }
         th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: left; }
         th { background: #1e3a5f; color: #ffffff; }
+        .inline-form { display: flex; gap: 8px; align-items: center; margin: 0; }
+        .inline-form select { width: auto; margin-top: 0; padding: 6px 8px; }
+        .inline-form button { margin-top: 0; padding: 6px 12px; background: #0f766e; font-size: 0.9em; }
         .panel { border: 1px solid #d1d5db; border-radius: 8px; padding: 20px; margin-top: 24px; background: #fafafa; }
         label { display: block; margin-top: 12px; font-weight: bold; }
         input, textarea, select { width: 100%; padding: 8px 10px; margin-top: 4px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 4px; }
@@ -36,10 +39,13 @@
     </nav>
 
     <c:if test="${param.succes == '1'}">
-        <div class="ok">Opération enregistrée avec succès (redirection PRG).</div>
+        <div class="ok">Émission enregistrée avec succès (redirection PRG).</div>
+    </c:if>
+    <c:if test="${param.succes == 'modif'}">
+        <div class="ok">Créneau modifié avec succès (<code>merge()</code> validé).</div>
     </c:if>
     <c:if test="${param.erreur == 'creneau'}">
-        <div class="err">Impossible : ce créneau est déjà occupé ou chevauche une autre émission.</div>
+        <div class="err">Impossible (rollback JPA) : ce créneau est déjà occupé ou chevauche une autre émission.</div>
     </c:if>
     <c:if test="${param.erreur == 'params'}">
         <div class="err">Paramètres invalides.</div>
@@ -60,6 +66,7 @@
                             <th>Horaire</th>
                             <th>Durée</th>
                             <th>Détail</th>
+                            <th>Modifier le créneau (F5)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -70,6 +77,20 @@
                                 <td><c:out value="${em.creneau.heure}"/> - <c:out value="${em.heureFin}"/></td>
                                 <td>${em.duree} min</td>
                                 <td><a href="${pageContext.request.contextPath}/emission?id=${em.id}">Voir</a></td>
+                                <td>
+                                    <form class="inline-form" method="post" action="${pageContext.request.contextPath}/emission/modifier">
+                                        <input type="hidden" name="emissionId" value="${em.id}">
+                                        <select name="nouveauCreneauId" required>
+                                            <c:forEach var="c" items="${creneaux}">
+                                                <option value="${c.id}" <c:if test="${c.id == em.creneau.id}">selected</c:if>>
+                                                    <c:out value="${c.jour}"/> à <c:out value="${c.heure}"/>
+                                                    <c:if test="${not c.libre}"> (Occupé)</c:if>
+                                                </option>
+                                            </c:forEach>
+                                        </select>
+                                        <button type="submit">Déplacer</button>
+                                    </form>
+                                </td>
                             </tr>
                         </c:forEach>
                     </tbody>

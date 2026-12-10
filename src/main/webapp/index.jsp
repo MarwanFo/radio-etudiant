@@ -18,7 +18,7 @@
 </head>
 <body>
     <h1>Radio Étudiante — Programmes et Émissions</h1>
-    <p><span class="badge">CP5 — Émissions, PRG &amp; Connexion animateur</span></p>
+    <p><span class="badge">CP6 — Projet complet (F1–F7 : Modifier créneau, AuthFiltre &amp; JournalFiltre)</span></p>
 
     <nav>
         <a href="${pageContext.request.contextPath}/grille">Grille de la semaine</a>

@@ -12,9 +12,9 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * F2 (GET /emission?id=), F3 (POST /emission PRG), F4 (GET /mes-emissions).
+ * F2 (GET /emission?id=), F3 (POST /emission PRG), F4 (GET /mes-emissions), F5 (POST /emission/modifier).
  */
-@WebServlet({"/emission", "/mes-emissions"})
+@WebServlet({"/emission", "/mes-emissions", "/emission/modifier"})
 public class EmissionServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -30,7 +30,7 @@ public class EmissionServlet extends HttpServlet {
             HttpSession session = req.getSession(false);
             Long animateurId = (session != null) ? (Long) session.getAttribute("animateurId") : null;
             if (animateurId == null) {
-                resp.sendRedirect(req.getContextPath() + "/connexion");
+                resp.sendRedirect(req.getContextPath() + "/connexion?erreur=auth");
                 return;
             }
             req.setAttribute("mesEmissions", emissionDAO.findByAnimateurId(animateurId));
@@ -67,7 +67,28 @@ public class EmissionServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
         Long animateurId = (session != null) ? (Long) session.getAttribute("animateurId") : null;
         if (animateurId == null) {
-            resp.sendRedirect(req.getContextPath() + "/connexion");
+            resp.sendRedirect(req.getContextPath() + "/connexion?erreur=auth");
+            return;
+        }
+
+        String path = req.getServletPath();
+
+        if ("/emission/modifier".equals(path)) {
+            // F5 — Modifier un créneau : merge() et rollback() si créneau pris ou chevauchant
+            String emissionIdParam = req.getParameter("emissionId");
+            String nouveauCreneauIdParam = req.getParameter("nouveauCreneauId");
+            try {
+                Long emissionId = Long.parseLong(emissionIdParam);
+                Long nouveauCreneauId = Long.parseLong(nouveauCreneauIdParam);
+                boolean ok = emissionDAO.modifierCreneau(emissionId, nouveauCreneauId, animateurId);
+                if (ok) {
+                    resp.sendRedirect(req.getContextPath() + "/mes-emissions?succes=modif");
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/mes-emissions?erreur=creneau");
+                }
+            } catch (NumberFormatException e) {
+                resp.sendRedirect(req.getContextPath() + "/mes-emissions?erreur=params");
+            }
             return;
         }
 
