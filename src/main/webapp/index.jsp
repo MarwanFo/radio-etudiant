@@ -14,7 +14,7 @@
 </head>
 <body>
     <h1>Radio Étudiante — Programmes et Émissions</h1>
-    <p><span class="badge">CP1 — Projet Maven Jakarta EE 10 (WildFly) opérationnel</span></p>
+    <p><span class="badge">CP2 — Entités JPA (Animateur, Creneau, Emission) &amp; H2 opérationnelles</span></p>
     <p>Bienvenue sur le portail de la radio étudiante.</p>
     <nav>
         <a href="${pageContext.request.contextPath}/grille">Grille de la semaine</a>
