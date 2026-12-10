@@ -18,7 +18,7 @@
 </head>
 <body>
     <h1>Radio Étudiante — Programmes et Émissions</h1>
-    <p><span class="badge">CP3 — Couche DAO (AnimateurDAO, CreneauDAO, EmissionDAO) active</span></p>
+    <p><span class="badge">CP4 — Grille de la semaine (GrilleServlet &amp; grille.jsp)</span></p>
 
     <nav>
         <a href="${pageContext.request.contextPath}/grille">Grille de la semaine</a>
